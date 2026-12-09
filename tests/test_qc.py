@@ -4,6 +4,7 @@ import csv
 import sys
 import tempfile
 import unittest
+from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -78,6 +79,53 @@ class StudentToolsTest(unittest.TestCase):
                 {"id": 2, "category_id": 1, "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
             ]}})
             self.assertEqual({flag["quy_tac"] for flag in qc.FLAGS}, {"thieu_thuoc_tinh", "trung_ghe"})
+
+    def test_todo5_duplicate_points_are_grouped_as_one_range(self):
+        diem = {}
+        for frame in (40, 41):
+            rows = []
+            for point_id in range(50):
+                rows.append({
+                    "clip": "cab_test", "frame": str(frame), "group": "F1",
+                    "skeleton": "skeleton_test", "point_id": str(point_id),
+                    "x": "100", "y": "100", "occluded": "0", "outside": "0",
+                })
+            rows.append({**rows[20], "group": "F1"})
+            diem[("cab_test", frame)] = rows
+        with patch.object(qc, "FLAGS", []):
+            qc.todo5_bai3_cau_truc({"diem": diem})
+            duplicate = [flag for flag in qc.FLAGS if flag["quy_tac"] == "trung_point_id"]
+            self.assertEqual([(flag["doi_tuong"], flag["vi_tri"]) for flag in duplicate],
+                             [("cab_test", "40-41")])
+
+    def test_todo7_scope_and_missing_skeleton(self):
+        L = {
+            "coco": {"annotations": [
+                {"id": 1, "category_id": 1, "attributes": {}},
+                {"id": 2, "category_id": 1, "attributes": {}},
+            ]},
+            "ten_lop": {1: "person"},
+            "anh": {1: [{"id": 1, "category_id": 1}],
+                    2: [{"id": 2, "category_id": 1}]},
+            "pose": defaultdict(dict),
+        }
+        L["pose"][1].update({
+            1: {"image_id": "1", "person_ann_id": "1", "point": "1",
+                "x": "100", "y": "100", "occluded": "0", "outside": "0", "scope": ""},
+            6: {"image_id": "1", "person_ann_id": "1", "point": "6",
+                "x": "120", "y": "100", "occluded": "0", "outside": "0", "scope": ""},
+            7: {"image_id": "1", "person_ann_id": "1", "point": "7",
+                "x": "80", "y": "100", "occluded": "0", "outside": "0", "scope": ""},
+            12: {"image_id": "1", "person_ann_id": "1", "point": "12",
+                "x": "120", "y": "150", "occluded": "0", "outside": "0", "scope": ""},
+            13: {"image_id": "1", "person_ann_id": "1", "point": "13",
+                "x": "80", "y": "150", "occluded": "0", "outside": "0", "scope": ""},
+        })
+        with patch.object(qc, "FLAGS", []):
+            qc.todo7_bai4_pose(L)
+            rules = {flag["quy_tac"] for flag in qc.FLAGS}
+            self.assertIn("pose_thieu_scope", rules)
+            self.assertIn("thieu_pose", rules)
 
     def test_ffmpeg_no_output_is_an_error(self):
         with patch.dict(sys.modules, {"cv2": None}), patch.object(
