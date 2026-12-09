@@ -1,47 +1,48 @@
-# Báo cáo cá nhân · Day 23
+# B?o c?o c? nh?n ? Day 23
 
 - MSSV: 2A202603083
-- Họ và tên: Nguyễn Thanh Quang
-- Nhóm: Day 23 · Cabin Data QC
-- Phạm vi: TODO-6 mặt nạ dây an toàn; rà cờ OMS cơ bản; issue riêng và evidence.
+- H? v? t?n: Nguy?n Thanh Quang
+- Nh?m: Day 23 ? Cabin Data QC
+- Ph?m vi: TODO-6 m?t n? d?y an to?n; r? c? OMS c? b?n; issue/evidence c? nh?n; t?ng h?p issue nh?m sau khi c? report ch?nh th?c.
 - Branch: `quang-seatbelt`
-- Commit gốc phân công: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
-- Commit triển khai và evidence: `9f88c5e` (`feat(oms-qc): implement seatbelt mask checks and role Quang evidence`).
-- Draft PR: https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1 (target `main`).
+- Commit g?c ph?n c?ng: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
+- HEAD b?n giao ???c y?u c?u ki?m tra: `a092c86` (branch ?? c? c?c commits `9f88c5e`, `39ab840`, `28c5385`, `a092c86`).
+- Draft PR hi?n c?: [#1](https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1), target `main`; ch?a merged.
 
-## Phần việc và bằng chứng
+## TODO-6
 
-Đã triển khai ba quy tắc bắt buộc trong `todo6_bai2_mat_na(L)`:
+Ba rule n?m trong `todo6_bai2_mat_na(L)`: `thieu_mat_na`, `mat_na_phu_tay`, `mat_na_trung`. Rasterize polygon COCO theo k?ch th??c ?nh, ch? gh?p belt c?ng ?nh/seat, ch? x?t pose wrist Visible, v? ?o overlap theo pixel / di?n t?ch mask nh?. Kh?ng d?ng annotation ID ho?c image ID l?m ngo?i l?.
 
-1. `thieu_mat_na`: ghép person và mask trong cùng image; chỉ xét `belt=fastened`, seat đã có và mask `part=diagonal` cùng seat. Không suy đoán khi seat thiếu, không dùng mask ghế khác hoặc dây ngang.
-2. `mat_na_phu_tay`: nối pose bằng `person_ann_id`, chỉ xét point 10/11 có tọa độ và `occluded=0`, `outside=0`; rasterize segmentation theo width/height COCO, hỗ trợ nhiều polygon và kiểm pixel chứa điểm. Đây là ứng viên QC, không tự kết luận lỗi nhãn.
-3. `mat_na_trung`: so mọi cặp seatbelt trong cùng ảnh, mỗi cặp một lần, dùng pixel giao chia diện tích mask nhỏ hơn và điều kiện nghiêm ngặt `> 0.30`. Mask rỗng hoặc polygon không hợp lệ được bỏ qua.
+?i?u tra hai FP CAB-L01:
 
-Các import/helper mới nằm trong thân hàm TODO-6. Không sửa `requirements.txt`, checker khác hoặc dữ liệu đầu vào. Bộ test fixture riêng có 11 test trong `local/2A202603083/tests/test_todo6.py`. Evidence ảnh overlay lưu trong `ket-qua/issue/2A202603083/`; issue riêng ở `ket-qua/issue_2A202603083.csv`.
+- ?nh 3, ann=19: pose h?ng 12/13 Visible c? trung ?i?m trong v?ng gh? S5; thu?c t?nh `seat=S4` sai, v? ?nh ?? c? diagonal S5 ann=20. ??y l? l?i seat, kh?ng ph?i thi?u d?y. Rule nay d?ng v?ng gh? t? h?ng Visible khi c? t?a ?? tin c?y.
+- ?nh 13, ann=73: ng??i `occluded=true`, c? hai h?ng ??u `occluded=1`; ??p ?n y?u c?u `belt=unknown`. Kh?ng ?? c?n c? ?? coi `fastened` l? nh?n ??ng tin v? suy ra thi?u d?y. Rule nay b? qua ng??i b? che khi kh?ng c? h?ng Visible. Ng??i `occluded=true` nh?ng h?ng Visible v?n ???c ki?m tra.
 
-## Kiểm thử và lô luyện
+K?t qu? CAB-L01 sau s?a: TODO-6 c? **TP=2, FP=0, FN=0; precision=100%, recall=100%** tr?n 2 ??p ?n TODO-6 c? th? ch?m (1 missing diagonal, 1 wrist mask). Kh?ng c? ??p ?n cho `mat_na_trung`, v? v?y ch?a ?o P/R rule ??. T?ng report checker c? nh?n: 32 c?; grader to?n report precision b?t bu?c 31.2%, recall 38.5% (10/26); ?i?m to?n script kh?ng ??i di?n nh?m v? TODO kh?c ch?a t?ch h?p tr?n branch n?y.
 
-Baseline CAB-L01: 30 cờ tổng; grader chính thức cho toàn checker ghi precision bắt buộc 26.7%, recall 30.8% (8/26), F1 28.6%. TODO-6 baseline không phát cờ.
+CAB-B01 b?n c? nh?n sau s?a c? 67 c?, 6 OMS; ??y kh?ng ph?i report ch?nh th?c v? kh?ng c? ground truth. Hai alert `thieu_mat_na` c? t?i ?nh 33/38 ?? ???c g? do thi?u h?ng Visible ? 33 v? h?ng Visible x?c ??nh seat S3 ? 38.
 
-Sau TODO-6: 34 cờ tổng; precision bắt buộc toàn checker 29.4%, recall 38.5% (10/26), F1 33.3%. Grader ghép được 2/2 lỗi TODO-6 có ground truth trong CAB-L01: một thiếu mask và một mask phủ tay. Riêng trên hai lỗi có nhãn này, TODO-6 có 4 dự đoán, TP=2, FP=2, FN=0; precision 50%, recall 100%, F1 66.7%. Hai cờ thiếu mask image 3 và 13 chưa có dòng đáp án tương ứng; đã xem overlay nhưng để pending review, không tính là lỗi đã xác nhận. CAB-L01 không có ground truth cho `mat_na_trung`, nên không thể báo precision/recall đầy đủ cho cả ba quy tắc.
+## Visual review v? issue c? nh?n
 
-## CAB-B01
+Trang offline [visual_review.html](../../local/2A202603083/visual_review.html) l?u ?nh g?c, overlay, crop ph?ng l?n, annotation, m? issue v? c?u h?i x?c nh?n. R? ?? 8 c? OMS tr?n report c? nh?n tr??c s?a: 3, 9, 12, 17, 19, 21, 33, 38. Issue CSV c? 8 d?ng ri?ng bi?t, kh?ng tr?ng:
 
-Chạy bản cá nhân tạo 69 cờ tổng; trong đó 8 cờ OMS: 3 từ OMS cơ bản và 5 TODO-6 (3 `thieu_mat_na`, 1 `mat_na_phu_tay`, 1 `mat_na_trung`). Đây là report cá nhân, không phải report chính thức của nhóm và không có ground truth CAB-B01.
+- ?? x?c ??nh l?i (5): ?nh 3 (seat ann=18), 9 (child/S1), 12 (thi?u belt attribute), 17 (thi?u diagonal S2), 38 (seat ann=246 th?c t? S3).
+- Ch? x?c nh?n ng??i (3): ?nh 19 (v?ng giao mask c? th? l? kh?a d?y), 21 (mask c? ph? pixel c? tay nh?n th?y kh?ng), 33 (belt state kh?ng ki?m ???c v? h?ng b? che).
 
-Đã xem overlay cho các cờ OMS được chọn. Năm dòng issue đánh dấu AI-assisted trong CSV có bằng chứng trực quan hoặc thiếu trường annotation rõ ràng; issue cổ tay image 21 vẫn cần xác nhận người vì vị trí điểm trong polygon chỉ là ứng viên. Image 38 (person S4 và mask diagonal S3) cũng pending vì có thể là lỗi seat annotation, ngoài phạm vi TODO-6. Không tuyên bố precision/recall CAB-B01.
+C?c k?t lu?n ?? x?c ??nh ??u c? ???ng d?n crop v? ?i?u kho?n/rule trong `ket-qua/issue_2A202603083.csv`. B?ng ch?ng ngu?n/overlay/crop n?m d??i `local/2A202603083/review-assets/`; report CAB-B01 ? `local/2A202603083/report_CAB-B01_quang.csv` ???c ch?y l?i, kh?ng ph?i file ch?nh th?c c?a nh?m.
 
-## Issue, evidence và kiểm chéo
+## Ki?m th? v? prompt AI
 
-Issue cá nhân có 6 dòng: 5 AI-assisted findings và 1 pending xác nhận người. Các issue Q-083-001 đến Q-083-006 dẫn tới evidence tồn tại. Cờ thiếu mask image 17 và 33, overlap image 19, thiếu belt attribute image 12, và child ở S1 image 9 đã được chọn để nhóm duyệt.
+- Repository + fixture TODO-6: **20 passed**.
+- `py_compile src/kiem_cabin.py`: th?nh c?ng.
+- CAB-L01 ch?y l?i v? ch?m b?ng `src/cham_report.py`.
+- B?n 5 ca sai/5 ca ??ng v?i k? v?ng v? k?t qu? fixture: `local/2A202603083/review_10_cases.md`.
+- Prompt v? gi?i h?n AI ?? ghi trong `local/2A202603083/ai_review.md`.
 
-Cross review TODO-5/7 của Lê Trung Tá: `PENDING_CROSS_REVIEW`; branch `ta-landmark-pose` chưa có trên remote tại thời điểm kiểm tra. Phản hồi của Nguyễn Cao Ngọc Đức cũng chưa có. Không sửa code hoặc issue ngoài phạm vi.
+## T?ch h?p v? ?i?u ki?n c?n thi?u
 
-Issue list nhóm và coverage OMS cao: `WAITING_FOR_GROUP_INTEGRATION`. `ket-qua/report_CAB-B01.csv` và các issue riêng của thành viên khác chưa được bàn giao trong workspace; chưa tổng hợp hoặc sửa issue list chính thức.
+`origin/main` hi?n l? `a2401b8`, c? TODO-3 c?a L?m v? t?ch h?p Tuy?n; ch?a c? `ket-qua/report_CAB-B01.csv` ch?nh th?c. Branch `ta-landmark-pose` ch?a xu?t hi?n. PR #1 c?n Draft; timeline hi?n kh?ng c? comment/review c?a Nguy?n Cao Ng?c ??c. Ch?a c? issue ri?ng c?a ?? 5 th?nh vi?n n?n `ket-qua/issue_list.csv` ch?a th? t?ng h?p/??i chi?u coverage 100%.
 
-## Hạn chế và bước tiếp theo
+`local/tu_cham_2A202603083.csv` l? b?n t? ch?m ri?ng ?? Quang t? x?c nh?n; kh?ng commit/n?p ? 5 tr?n GitHub. Ch?a ?? ?i?u ki?n `READY_FOR_SUBMISSION`: c?n ng??i ki?m ch?o ??c, report ch?nh th?c c?a Tuy?n, issue T? v? nh?m, ki?m tra t?i thi?u 20 issue c?ng coverage OMS m?c cao, h? s? ? 4 v? t? ch?t ? 5.
 
-- Cần người phụ trách xem lại các ứng viên `mat_na_phu_tay`, các trường hợp belt thiếu căn cứ và seat/person lệch trên ảnh.
-- Cần Tuyền tích hợp nhánh, chốt phiên bản script và sinh report CAB-B01 chính thức; sau đó Quang đối chiếu toàn bộ cờ OMS mức cao để hoàn thiện issue list nhóm.
-- `local/tu_cham_2A202603083.csv` đã chuẩn bị với phần điểm để trống cho thành viên tự xác nhận. Không commit Ô 5.
-- Chưa nhận được kiểm chéo, chưa có commit bàn giao, PR hoặc submission audit hoàn chỉnh.
+Tr?ng th?i hi?n t?i: **NEEDS_HUMAN_REVIEW** (?nh 19/21/33 c?n pending); sau khi x?c nh?n v? ???c ??c ki?m ch?o, ph?n c? nh?n c? th? ??t **READY_FOR_GROUP_REVIEW**. Ch?a `READY_FOR_SUBMISSION`.

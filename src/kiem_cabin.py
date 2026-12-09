@@ -262,15 +262,41 @@ def todo6_bai2_mat_na(L):
                 diagonal_by_seat[at["seat"]].append(belt)
 
         # Rule 1: only compare a labeled, fastened person with a diagonal
-        # belt labeled for that same seat in this same image.
+        # belt labeled for that same seat in this same image. When both hip
+        # points are visible, the seat map and hip midpoint are stronger
+        # evidence of the occupied seat than a conflicting seat attribute.
+        # If an occluded person has no visible hip points, their belt state
+        # cannot be checked from this image, so do not infer a missing belt.
         for person in (a for a in anns if ten.get(a.get("category_id")) == "person"):
             at = person.get("attributes") or {}
-            seat = at.get("seat")
-            if at.get("belt") != "fastened" or not seat:
+            attributed_seat = at.get("seat")
+            if at.get("belt") != "fastened" or not attributed_seat:
                 continue
+            pose = L.get("pose", {}).get(int(person["id"]), {})
+            hips = [pose.get(point_id) for point_id in (12, 13)]
+            hips_visible = all(
+                point and point.get("x") not in (None, "") and point.get("y") not in (None, "")
+                and str(point.get("occluded", "")) == "0"
+                and str(point.get("outside", "")) == "0"
+                for point in hips
+            )
+            if at.get("occluded") is True and not hips_visible:
+                continue
+            seat = attributed_seat
+            if hips_visible:
+                try:
+                    hip_x = (float(hips[0]["x"]) + float(hips[1]["x"])) / 2
+                    hip_y = (float(hips[0]["y"]) + float(hips[1]["y"])) / 2
+                    for mapped_seat, box in L.get("vung_ghe", {}).items():
+                        x1, y1, x2, y2 = map(float, box)
+                        if x1 <= hip_x <= x2 and y1 <= hip_y <= y2:
+                            seat = mapped_seat
+                            break
+                except (TypeError, ValueError, KeyError):
+                    pass
             if not diagonal_by_seat.get(seat):
                 flag("oms", image_id, f"ann={person['id']}", "thieu_mat_na", "cao", "Bài 2",
-                     f"person ann={person['id']} seat={seat} belt=fastened; không có seatbelt part=diagonal cùng image_id={image_id}, seat={seat}")
+                     f"person ann={person['id']} seat={seat} (attribute={attributed_seat}) belt=fastened; không có seatbelt part=diagonal cùng image_id={image_id}, seat={seat}")
 
         # Rule 2: a Visible wrist point inside a same-seat diagonal mask is a
         # review candidate. Emit one flag per person, listing relevant belts
