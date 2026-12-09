@@ -161,7 +161,116 @@ def todo3_dms_su_kien_vs_frame(L):
     Sau giờ thực hành, bổ sung nhãn frame ngoài GIA_TRI và hai sự kiện cùng loại chồng nhau.
     Dùng các mã quy tắc trong bảng mã QC để report được chấm đúng loại lỗi.
     """
-    pass
+    all_clips = sorted(set(L["frames"].keys()) | set(L["events"].keys()))
+
+    for clip in all_clips:
+        frs = L["frames"].get(clip, [])
+        evs = L["events"].get(clip, [])
+        frame_map = {int(r["frame"]): r for r in frs}
+
+        # -------------------------------------------------------------
+        # 1. Nhãn frame ngoài tập GIA_TRI -> quy_tac: gia_tri_khong_hop_le
+        # -------------------------------------------------------------
+        for col, valid_vals in GIA_TRI.items():
+            bad_frames = [int(r["frame"]) for r in frs if r.get(col) not in valid_vals]
+            for s, e in gop_frame(bad_frames):
+                bad_labels = sorted({frame_map[f].get(col, "") for f in range(s, e + 1) if f in frame_map})
+                flag("dms", clip, f"{s}-{e}", "gia_tri_khong_hop_le", "cao", "DMS",
+                     f"cột {col} có nhãn ngoài quy ước: {','.join(bad_labels)}")
+
+        valid_evs = []      # Sự kiện hợp lệ (start <= end và tên nằm trong SU_KIEN)
+        coverage_evs = []   # Bao gồm cả sự kiện bị đảo start/end để không báo nhầm thiếu sự kiện
+
+        for ev in evs:
+            s, e, ten = int(ev["start"]), int(ev["end"]), ev["event"]
+            if ten not in SU_KIEN:
+                flag("dms", clip, f"{s}-{e}", "gia_tri_khong_hop_le", "cao", "DMS",
+                     f"dòng {ev['row']}: sự kiện ngoài quy ước '{ten}'")
+                continue
+            coverage_evs.append((min(s, e), max(s, e), ten))
+            if e < s:
+                continue  # Đã được dms_bang_su_kien bắt với mã end_nho_hon_start
+            valid_evs.append((s, e, ten, ev["row"]))
+
+        # -------------------------------------------------------------
+        # 2. Hai sự kiện cùng loại chồng nhau -> quy_tac: chong_lan
+        # -------------------------------------------------------------
+        evs_by_type = defaultdict(list)
+        for s, e, ten, row_id in valid_evs:
+            evs_by_type[ten].append((s, e, row_id))
+
+        for ten, group in evs_by_type.items():
+            group.sort(key=lambda x: (x[0], x[1]))
+            for i in range(len(group)):
+                for j in range(i + 1, len(group)):
+                    s1, e1, r1 = group[i]
+                    s2, e2, r2 = group[j]
+                    if s2 <= e1:
+                        ov_s, ov_e = max(s1, s2), min(e1, e2)
+                        flag("dms", clip, f"{ov_s}-{ov_e}", "chong_lan", "cao", "DMS",
+                             f"sự kiện {ten} dòng {r1} ({s1}-{e1}) và dòng {r2} ({s2}-{e2}) chồng lấn")
+
+        # -------------------------------------------------------------
+        # 3. Sự kiện -> Frame -> quy_tac: su_kien_vs_frame
+        # -------------------------------------------------------------
+        for s, e, ten, row_id in valid_evs:
+            # Bỏ qua sự kiện quá ngắn vì dms_bang_su_kien đã bắt lỗi su_kien_qua_ngan
+            if e - s + 1 < SO_FRAME_TOI_THIEU.get(ten, 1):
+                continue
+
+            sub_frs = [frame_map[f] for f in range(s, e + 1) if f in frame_map]
+            if not sub_frs:
+                flag("dms", clip, f"{s}-{e}", "su_kien_vs_frame", "cao", "DMS",
+                     f"dòng {row_id}: sự kiện {ten} không có dữ liệu frame")
+                continue
+
+            if ten == "eyes_closed":
+                open_frs = [int(r["frame"]) for r in sub_frs if r["eye"] == "open"]
+                if open_frs:
+                    flag("dms", clip, f"{s}-{e}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {row_id}: eyes_closed có {len(open_frs)}/{len(sub_frs)} frame eye=open")
+            elif ten == "yawn":
+                cnt = sum(1 for r in sub_frs if r["mouth"] == "yawn")
+                if cnt < len(sub_frs) / 2:
+                    flag("dms", clip, f"{s}-{e}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {row_id}: yawn chỉ có {cnt}/{len(sub_frs)} frame mouth=yawn (< 50%)")
+            elif ten == "phone":
+                cnt = sum(1 for r in sub_frs if r["gaze"] == "phone")
+                if cnt < len(sub_frs) / 2:
+                    flag("dms", clip, f"{s}-{e}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {row_id}: phone chỉ có {cnt}/{len(sub_frs)} frame gaze=phone (< 50%)")
+
+        # -------------------------------------------------------------
+        # 4. Frame -> Sự kiện -> quy_tac: frame_thieu_su_kien
+        # -------------------------------------------------------------
+        if not frs:
+            continue
+
+        checks = [
+            ("eyes_closed", "eye", "closed"),
+            ("yawn", "mouth", "yawn"),
+            ("phone", "gaze", "phone"),
+        ]
+        for ten_sk, col, target_val in checks:
+            nguong = SO_FRAME_TOI_THIEU[ten_sk]
+            bool_seq = [r[col] == target_val for r in frs]
+            for idx_s, idx_e in runs(bool_seq):
+                f_start = int(frs[idx_s]["frame"])
+                f_end = int(frs[idx_e]["frame"])
+                do_dai = f_end - f_start + 1
+                if do_dai < nguong:
+                    continue
+
+                covered = set()
+                for es, ee, etype in coverage_evs:
+                    if etype == ten_sk:
+                        ov_s, ov_e = max(f_start, es), min(f_end, ee)
+                        if ov_s <= ov_e:
+                            covered.update(range(ov_s, ov_e + 1))
+
+                if len(covered) < do_dai / 2:
+                    flag("dms", clip, f"{f_start}-{f_end}", "frame_thieu_su_kien", "cao", "DMS",
+                         f"đoạn {col}={target_val} dài {do_dai} frame thiếu sự kiện {ten_sk} (phủ {len(covered)}/{do_dai})")
 
 def todo4_dms_ear(L):
     """TODO-4 (DMS × Bài 3). EAR đối chiếu nhãn eye — NGƯỠNG THEO TỪNG CLIP.
