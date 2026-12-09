@@ -190,7 +190,140 @@ def todo6_bai2_mat_na(L):
     - hai mặt nạ trùng nhau > 30% diện tích mặt nạ nhỏ hơn.
     Gợi ý: vẽ polygon ra ảnh nhị phân bằng PIL.ImageDraw.polygon rồi so pixel (numpy).
     """
-    pass
+    # Imports are local so this assignment stays inside TODO-6 and uses only
+    # dependencies already declared by the repository.
+    import math
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    coco = L["coco"]
+    ten = L["ten_lop"]
+    anh_info = {int(x["id"]): x for x in coco.get("images", [])}
+    annotations = defaultdict(list)
+    for ann in coco.get("annotations", []):
+        annotations[int(ann["image_id"])].append(ann)
+
+    def tao_mask(ann, image_id):
+        """Rasterize valid COCO polygon components at the source image size."""
+        info = anh_info.get(image_id)
+        if not info:
+            return None
+        width, height = int(info.get("width", 0)), int(info.get("height", 0))
+        if width <= 0 or height <= 0:
+            return None
+        segmentation = ann.get("segmentation")
+        if not isinstance(segmentation, list):
+            return None
+        mask = Image.new("1", (width, height), 0)
+        draw = ImageDraw.Draw(mask)
+        painted = False
+        for polygon in segmentation:
+            if not isinstance(polygon, (list, tuple)) or len(polygon) < 6 or len(polygon) % 2:
+                continue
+            try:
+                coords = [float(value) for value in polygon]
+            except (TypeError, ValueError):
+                continue
+            if not all(math.isfinite(value) for value in coords):
+                continue
+            draw.polygon(list(zip(coords[::2], coords[1::2])), fill=1)
+            painted = True
+        if not painted:
+            return None
+        pixels = np.asarray(mask, dtype=bool)
+        area = int(np.count_nonzero(pixels))
+        return pixels, area
+
+    def diem_trong_mask(mask, area, x, y):
+        # Coordinates are continuous image coordinates; the containing pixel
+        # is floor(x), floor(y). Never clamp an out-of-image point into a mask.
+        if not math.isfinite(x) or not math.isfinite(y):
+            return False
+        height, width = mask.shape
+        if x < 0 or y < 0 or x >= width or y >= height or area == 0:
+            return False
+        return bool(mask[int(y), int(x)])
+
+    # Cache masks once per annotation; both wrist checks and pair comparisons
+    # then use identical rasterization and pixel-area semantics.
+    masks = {}
+    for image_id in sorted(annotations):
+        for ann in sorted(annotations[image_id], key=lambda item: int(item["id"])):
+            if ten.get(ann.get("category_id")) == "seatbelt":
+                masks[(image_id, int(ann["id"]))] = tao_mask(ann, image_id)
+
+    for image_id in sorted(annotations):
+        anns = sorted(annotations[image_id], key=lambda item: int(item["id"]))
+        belts = [a for a in anns if ten.get(a.get("category_id")) == "seatbelt"]
+        diagonal_by_seat = defaultdict(list)
+        for belt in belts:
+            at = belt.get("attributes") or {}
+            if at.get("part") == "diagonal" and at.get("seat"):
+                diagonal_by_seat[at["seat"]].append(belt)
+
+        # Rule 1: only compare a labeled, fastened person with a diagonal
+        # belt labeled for that same seat in this same image.
+        for person in (a for a in anns if ten.get(a.get("category_id")) == "person"):
+            at = person.get("attributes") or {}
+            seat = at.get("seat")
+            if at.get("belt") != "fastened" or not seat:
+                continue
+            if not diagonal_by_seat.get(seat):
+                flag("oms", image_id, f"ann={person['id']}", "thieu_mat_na", "cao", "Bài 2",
+                     f"person ann={person['id']} seat={seat} belt=fastened; không có seatbelt part=diagonal cùng image_id={image_id}, seat={seat}")
+
+        # Rule 2: a Visible wrist point inside a same-seat diagonal mask is a
+        # review candidate. Emit one flag per person, listing relevant belts
+        # and point IDs, even when both wrists/masks meet the condition.
+        for person in (a for a in anns if ten.get(a.get("category_id")) == "person"):
+            seat = (person.get("attributes") or {}).get("seat")
+            if not seat:
+                continue
+            pose = L.get("pose", {}).get(int(person["id"]), {})
+            related_belts, related_points = set(), set()
+            for belt in diagonal_by_seat.get(seat, []):
+                cached = masks.get((image_id, int(belt["id"])))
+                if not cached:
+                    continue
+                mask, area = cached
+                if area == 0:
+                    continue
+                for point_id in (10, 11):
+                    point = pose.get(point_id)
+                    if not point or point.get("x") in (None, "") or point.get("y") in (None, ""):
+                        continue
+                    if str(point.get("occluded", "")) != "0" or str(point.get("outside", "")) != "0":
+                        continue
+                    try:
+                        x, y = float(point["x"]), float(point["y"])
+                    except (TypeError, ValueError):
+                        continue
+                    if diem_trong_mask(mask, area, x, y):
+                        related_belts.add(int(belt["id"]))
+                        related_points.add(point_id)
+            if related_points:
+                ids = sorted({int(person["id"])} | related_belts)
+                vi_tri = "ann=" + ";".join(str(value) for value in ids)
+                flag("oms", image_id, vi_tri, "mat_na_phu_tay", "cao", "Bài 2",
+                     f"person ann={person['id']} seat={seat}; diagonal seatbelt ann={','.join(map(str, sorted(related_belts)))}; Visible pose point(s) {','.join(map(str, sorted(related_points)))} nằm trong mask pixel; ứng viên QC, cần đối chiếu ảnh gốc")
+
+        # Rule 3: compare each unordered seatbelt pair in the same image,
+        # regardless of seat or part, using intersection / smaller mask area.
+        for index, first in enumerate(belts):
+            mask_a = masks.get((image_id, int(first["id"])))
+            if not mask_a or mask_a[1] == 0:
+                continue
+            for second in belts[index + 1:]:
+                mask_b = masks.get((image_id, int(second["id"])))
+                if not mask_b or mask_b[1] == 0:
+                    continue
+                intersection = int(np.count_nonzero(mask_a[0] & mask_b[0]))
+                smaller = min(mask_a[1], mask_b[1])
+                if intersection * 10 > smaller * 3:
+                    ratio = intersection / smaller
+                    ann_ids = sorted((int(first["id"]), int(second["id"])))
+                    flag("oms", image_id, "ann=" + ";".join(map(str, ann_ids)), "mat_na_trung", "cao", "Bài 2",
+                         f"seatbelt ann={ann_ids[0]} và ann={ann_ids[1]}; intersection_area={intersection}px; min(mask_area)={smaller}px; overlap_ratio={ratio:.6f} (>0.30)")
 
 def todo7_bai4_pose(L):
     """TODO-7 (Bài 4, pose 17 điểm, L = trái ảnh = số lẻ).
