@@ -21,7 +21,7 @@ Các import/helper mới nằm trong thân hàm TODO-6. Không sửa `requiremen
 
 ## Kiểm thử và lô luyện
 
-Baseline CAB-L01: 30 cờ tổng; grader chính thức cho toàn checker ghi precision bắt buộc 26.7%, recall 30.8% (8/26), F1 33.3%. TODO-6 baseline không phát cờ.
+Baseline CAB-L01: 30 cờ tổng; grader chính thức cho toàn checker ghi precision bắt buộc 26.7%, recall 30.8% (8/26), F1 28.6%. TODO-6 baseline không phát cờ.
 
 Sau TODO-6: 34 cờ tổng; precision bắt buộc toàn checker 29.4%, recall 38.5% (10/26), F1 33.3%. Grader ghép được 2/2 lỗi TODO-6 có ground truth trong CAB-L01: một thiếu mask và một mask phủ tay. Riêng trên hai lỗi có nhãn này, TODO-6 có 4 dự đoán, TP=2, FP=2, FN=0; precision 50%, recall 100%, F1 66.7%. Hai cờ thiếu mask image 3 và 13 chưa có dòng đáp án tương ứng; đã xem overlay nhưng để pending review, không tính là lỗi đã xác nhận. CAB-L01 không có ground truth cho `mat_na_trung`, nên không thể báo precision/recall đầy đủ cho cả ba quy tắc.
 
