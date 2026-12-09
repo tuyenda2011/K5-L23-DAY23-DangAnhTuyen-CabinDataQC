@@ -1,42 +1,40 @@
-# B?o c?o c? nh?n ? Day 23
+# Báo cáo cá nhân · Day 23
 
-- MSSV: 2A202603083 ? Nguy?n Thanh Quang
-- Ph?m vi: TODO-6; r? OMS; cross-review TODO-5/7; issue c? nh?n v? t?ng h?p nh?m.
+- MSSV: 2A202603083 · Nguyễn Thanh Quang
+- Phạm vi: TODO-6; rà OMS; cross-review TODO-5/7; issue cá nhân và tổng hợp nhóm.
 - Branch: `quang-seatbelt`
-- Commit g?c: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
-- Handoff HEAD: `a092c86`; c?p nh?t TODO-6: `69f3253`; ??ng b? `origin/main`: `6b9a51d`.
-- Draft PR [#1](https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1), target `main`, ch?a merged.
+- Commit gốc: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
+- Handoff HEAD: `a092c86`; cập nhật TODO-6: `69f3253`; đồng bộ `origin/main`: `6b9a51d`.
+- Draft PR [#1](https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1), target `main`, chưa merged.
 
-## TODO-6 v? l? luy?n
+## TODO-6 và lô luyện
 
-Ba rule b?t bu?c l? `thieu_mat_na`, `mat_na_phu_tay`, `mat_na_trung`. Polygon ???c rasterize theo k?ch th??c ?nh COCO; kh?ng so bbox thay mask. Belt ch? gh?p c?ng image/seat; wrist ch? x?t Visible; overlap d?ng di?n t?ch pixel / di?n t?ch mask nh?. Kh?ng hardcode ?nh hay annotation ID.
+Ba rule bắt buộc: `thieu_mat_na`, `mat_na_phu_tay`, `mat_na_trung`. Polygon được rasterize theo kích thước ảnh COCO; không dùng bbox thay mask. Belt chỉ ghép cùng ảnh/seat, wrist chỉ xét Visible, overlap đo bằng pixel / diện tích mask nhỏ. Không hardcode ID.
 
-Hai FP tr??c ??y ???c gi?i th?ch b?ng b?ng ch?ng:
+- CAB-L01 ảnh 3 ann=19: hông 12/13 Visible có trung điểm vùng S5, và diagonal S5 ann=20 đã tồn tại. Thuộc tính seat=S4 sai, dây không thiếu.
+- CAB-L01 ảnh 13 ann=73: person `occluded=true`, cả hai hông `occluded=1`; đáp án yêu cầu `belt=unknown`. Không đủ căn cứ để suy ra dây thiếu.
+- Rule mới dùng hip midpoint trong sơ đồ ghế khi hai hông Visible; person bị che mà hông không Visible thì không suy diễn thiếu dây. Person occluded nhưng hông Visible vẫn được kiểm.
 
-- CAB-L01 ?nh 3, ann=19: h?ng 12/13 Visible c? trung ?i?m trong v?ng S5; ?? c? diagonal S5 ann=20. `seat=S4` l? thu?c t?nh sai, d?y kh?ng thi?u. Rule nay d?ng v?ng gh? t? trung ?i?m h?ng Visible.
-- CAB-L01 ?nh 13, ann=73: `occluded=true`, c? hai h?ng `occluded=1`; ??p ?n y?u c?u `belt=unknown`. Kh?ng c? c?n c? ?nh ?? suy ra thi?u d?y. Rule nay b? qua khi ng??i b? che v? h?ng kh?ng Visible; ng??i b? che nh?ng h?ng Visible v?n ???c x?t.
+Grader CAB-L01 cho TODO-6: **TP=2, FP=0, FN=0; precision=100%, recall=100%** trên hai lỗi có ground truth (một missing mask, một mask phủ cổ tay). `mat_na_trung` không có đáp án CAB-L01. Checker tích hợp toàn bộ: 41 cờ, precision bắt buộc **45.0%**, recall **69.2% (18/26)**, **15/40** điểm tổng script; TODO-1/2 còn làm hụt phần lớn recall. Chỉ số toàn checker không đại diện riêng TODO-6.
 
-Grader CAB-L01 sau s?a: TODO-6 **TP=2, FP=0, FN=0; precision=100%, recall=100%** tr?n hai l?i TODO-6 c? ground truth (m?t thi?u d?y v? m?t mask ph? c? tay). `mat_na_trung` kh?ng c? ??p ?n trong CAB-L01 n?n ch?a ?o ???c. To?n checker t?ch h?p: 41 c?, precision b?t bu?c **45.0%**, recall **69.2% (18/26)**, ?i?m **15/40**; c?c TODO h? s? ch?a ??t ng??ng. ?i?u n?y kh?ng ??i di?n ch?t l??ng ri?ng TODO-6.
+## CAB-B01, report và issue nhóm
 
-## CAB-B01, report v? issue nh?m
+`ket-qua/report_CAB-B01.csv` trên main có 72 cờ; checker hiện tại từ HEAD sinh 82. Toàn bộ 72 official tái tạo được, còn 10 cờ mới (7 DMS, 3 TODO-6); OMS mức cao tăng từ 7 lên 10. Tuyền được phân công sinh report chính thức, vì vậy file official chưa bị ghi đè.
 
-File `ket-qua/report_CAB-B01.csv` t?n t?i tr?n main nh?ng kh?ng kh?p ngu?n t?ch h?p hi?n t?i: report c? 72 c?, checker t?i ch?y t? HEAD c? 82; m?i 72 c? official ??u t?i t?o ???c, c?n 10 c? m?i (7 DMS v? 3 TODO-6). OMS m?c cao t?ng t? 7 l?n 10. Ch? Tuy?n ???c ph?n c?ng sinh report ch?nh th?c, n?n b?n official ch?a b? ghi ??.
+Bản checker cá nhân tạo 82 cờ, gồm 10 OMS mức cao. Đã rà 8 cờ OMS cũ (ảnh 3,9,12,17,19,21,33,38) và 4 cờ TODO-7 của Tá (23,26,28,31). Trang offline [visual_review.html](../../local/2A202603083/visual_review.html) hiển thị gốc/overlay/crop, mã issue và câu hỏi.
 
-Draft report Quang: 82 c?, g?m 10 OMS. T?m alert OMS c? (3,9,12,17,19,21,33,38) ??u ???c r?; b?n m?i th?m 4 c? TODO-7 (23,26,28,31) do code T? ?? t?ch h?p. Trang [visual_review.html](../../local/2A202603083/visual_review.html) hi?n th? g?c/overlay/crop v? c?u h?i; `cross_review_ta.md` ghi nh?n review ??c l?p. Kh?ng ghi thay ??i code c?a T? ho?c gi? l?m approval c?a T?.
+CSV cá nhân có 8 issue riêng, 11 cột, UTF-8 và evidence path đã kiểm:
 
-Issue c? nh?n c? 8 d?ng duy nh?t, CSV ??ng 11 c?t UTF-8, evidence path ?? ki?m. N?m k?t lu?n Quang x?c ??nh: ?nh 3 (seat ann=18), 9 (child/S1), 12 (thi?u belt attribute), 17 (thi?u diagonal S2), 38 (seat ann=246 th?c t? S3). Ba m?c v?n pending: ?nh 19 (giao mask t?i kh?a d?y), 21 (mask c? ph? pixel c? tay nh?n th?y kh?ng), 33 (belt state kh?ng ki?m ???c khi h?ng b? che). Kh?ng t? k?t lu?n c?c tr??ng h?p pending.
+- 5 lỗi đã xác định: ảnh 3 (seat ann=18), 9 (child/S1), 12 (thiếu belt attribute), 17 (thiếu diagonal S2), 38 (seat ann=246 thực tế S3).
+- 3 pending: ảnh 19 (mask overlap có thể là vùng khóa dây), 21 (mask có phủ pixel cổ tay nhìn thấy không), 33 (belt không kiểm được khi hông bị che).
 
-B?n issue draft nh?m trong `local/2A202603083/issue_list_draft_available.csv` c? 22 d?ng/22 m? kh?a duy nh?t t? ??c, T?, Quang. Trong 10 c? OMS m?c cao c?a checker t?i ch?y, 10/10 ?? c? issue row/evidence; 8 c? k?t lu?n, 2 pending (19/21). Ch?a th? xu?t `ket-qua/issue_list.csv`: issue L?m tr?n nh?nh hi?n l? hai d?ng v? d? m?u, ch?a c? CSV c?a Tuy?n; report official c?ng ?ang l?ch 10 c?. Script t?ng h?p draft ? `local/2A202603083/prepare_group_issue_list.py` kh?ng ghi v?o ???ng d?n issue_list ch?nh th?c.
+Bản draft nhóm trong `local/2A202603083/issue_list_draft_available.csv`: 22 dòng/22 khóa duy nhất từ Đức, Tá, Quang. Bao phủ 10/10 cờ OMS cao của checker hiện tại; 8 có kết luận, 2 pending (ảnh 19/21). Chưa xuất `ket-qua/issue_list.csv`: issue Lâm còn là mẫu và issue Tuyền chưa có; report official cũng lệch 10 cờ. Công cụ `prepare_group_issue_list.py` chỉ tạo local draft.
 
-## Ki?m th? v? cross-review
+## Kiểm thử, cross-review và hồ sơ
 
-- `python -m pytest -q tests local/2A202603083/tests/test_todo6.py`: **22 passed** (10 repository tests + 12 TODO-6 fixture tests).
-- `python -m py_compile src/kiem_cabin.py`: th?nh c?ng.
-- CAB-L01 v? CAB-B01 ???c ch?y tr?n ngu?n t?ch h?p. Kh?ng s?a data, grader hay TODO c?a th?nh vi?n kh?c.
-- `ta-landmark-pose` ch?a xu?t hi?n tr?n remote. TODO-5/7 ?? c? trong main; c? OMS T? ? ?nh 23,26,28,31 ???c r? v? rule/evidence ph? h?p. Ch? ph?n h?i ch?nh th?c c?a T?/??c; ch?a ai ???c approve thay.
+- `python -m pytest -q tests local/2A202603083/tests/test_todo6.py`: **22 passed** (10 repository + 12 TODO-6 fixtures).
+- `python -m py_compile src/kiem_cabin.py`: thành công.
+- `ta-landmark-pose` chưa có trên remote. TODO-5/7 đã tích hợp vào main; ảnh 23,26,28,31 được rà theo rule và evidence trong `cross_review_ta.md`. Đây là nhận xét của Quang, chưa phải response/approval của Tá.
+- Ô 5 `local/tu_cham_2A202603083.csv` giữ điểm trống cho Quang tự xác nhận. Không đưa lên GitHub. `group_report.md` còn là mẫu trống; Tuyền cần hoàn thiện Ô 4 sau khi đồng bộ report.
 
-## H? s? v? tr?ng th?i
-
-? 5 n?m ? `local/tu_cham_2A202603083.csv`; ?i?m ?? tr?ng cho Quang t? x?c nh?n. Evidence/h?nh ??ng ???c ?i?n theo ph?n Day 23; kh?ng ??a l?n GitHub. `group_report.md` v?n l? m?u tr?ng, ? 4 c?n Tuy?n ho?n thi?n sau khi report ???c ??ng b?.
-
-Tr?ng th?i: **NEEDS_HUMAN_REVIEW** v? ?nh 19/21/33 c?n c?n Quang x?c nh?n. Sau ??, c?n ??c ki?m ch?o TODO-6, Tuy?n sinh l?i report ch?nh th?c v? L?m/Tuy?n cung c?p issue th?c ?? c? th? chuy?n sang **READY_FOR_GROUP_REVIEW**. Ch?a **READY_FOR_SUBMISSION**; c?n thi?u report ??ng b?, issue ?? 5 th?nh vi?n/t?i thi?u 20 issue v?i coverage OMS ?? k?t lu?n, ? 4 v? Quang t? ch?t ? 5.
+Trạng thái: **NEEDS_HUMAN_REVIEW** vì Quang cần xác nhận ảnh 19/21/33. Sau đó còn cần Đức kiểm chéo TODO-6, Tuyền tái sinh report và CSV issue thực của Lâm/Tuyền để chuyển sang **READY_FOR_GROUP_REVIEW**. Chưa **READY_FOR_SUBMISSION**; còn thiếu report khớp code, issue đủ 5 người/ít nhất 20 issue với kết luận OMS 100%, Ô 4 và Quang tự chốt Ô 5.
