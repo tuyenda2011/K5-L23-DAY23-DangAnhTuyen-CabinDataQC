@@ -6,7 +6,7 @@
 - Phạm vi: TODO-6 mặt nạ dây an toàn; rà cờ OMS cơ bản; issue riêng và evidence.
 - Branch: `quang-seatbelt`
 - Commit gốc phân công: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
-- Commit bàn giao: đang chuẩn bị; chưa commit/push.
+- Commit triển khai và evidence: `9f88c5e` (`feat(oms-qc): implement seatbelt mask checks and role Quang evidence`).
 
 ## Phần việc và bằng chứng
 
