@@ -1,0 +1,9 @@
+ma_issue,phan,doi_tuong,vi_tri,anh_cat_hoac_toa_do,bai_phien_ban_dieu_khoan,quyet_dinh,viec_can_lam,nguoi_xu_ly,quy_tac_script,ghi_chu
+I-213-001,dms,cab_1005,200-209,ket-qua/issue/2A202603213/xem_cab_1005_f205.png,Bài 3 · Landmarks · Ảnh trái/phải theo camera,"loi_that","sửa Point ID trùng trong group","Lê Trung Tá",trung_point_id,"frame 205; xác nhận visual có Point ID trùng"
+I-213-002,dms,cab_1006,20-80,ket-qua/issue/2A202603213/xem_cab_1006_f50.png,Bài 3 · Landmarks · skeleton đầy đủ,"loi_that","bổ sung skeleton thiếu điểm","Lê Trung Tá",thieu_skeleton,"frame 50 nằm trong khoảng thiếu skeleton"
+I-213-003,dms,cab_1006,220-230,ket-qua/issue/2A202603213/xem_cab_1006_f225.png,Bài 3 · trạng thái điểm,"loi_that","xóa một trong hai trạng thái Occluded/Outside","Lê Trung Tá",occ_va_out,"frame 225 vừa Occluded vừa Outside"
+I-213-004,dms,cab_1002,30-60,ket-qua/issue/2A202603213/xem_cab_1002_f45.png,Bài 3 · trái/phải theo ảnh,"loi_that","đổi lại Point ID lông mày/mắt theo ảnh","Lê Trung Tá",dao_trai_phai,"frame 45 là mẫu đảo trung bình x trái/phải"
+I-213-005,oms,23,ann=160,ket-qua/issue/2A202603213/xem_oms_23.png,Bài 4 · Pose · L là số lẻ bên trái ảnh,"loi_that","đổi lại số điểm vai/hông theo ảnh","Lê Trung Tá",pose_dao_lr,"annotation 160 ở ảnh 23"
+I-213-006,oms,26,ann=180,ket-qua/issue/2A202603213/xem_oms_26.png,Bài 4 · trạng thái pose,"loi_that","chọn Occluded hoặc Outside","Lê Trung Tá",pose_occ_out,"annotation 180 ở ảnh 26"
+I-213-007,oms,28,ann=194,ket-qua/issue/2A202603213/xem_oms_28.png,Bài 4 · đủ Visible và scope,"loi_that","ghi UNCERTAIN_SCOPE hoặc bổ sung điểm Visible","Lê Trung Tá",pose_thieu_scope,"chỉ 5/17 điểm Visible"
+I-213-008,oms,31,ann=206,ket-qua/issue/2A202603213/xem_oms_31.png,Bài 4 · skeleton person,"loi_that","gắn pose/skeleton cho person","Lê Trung Tá",thieu_pose,"annotation 206 ở ảnh 31"

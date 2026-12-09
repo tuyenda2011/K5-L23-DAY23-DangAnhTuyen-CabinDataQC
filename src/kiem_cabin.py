@@ -181,7 +181,67 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    duplicate_frames = defaultdict(set)
+    missing_frames = defaultdict(set)
+    invalid_frames = defaultdict(set)
+    inverted_frames = defaultdict(set)
+
+    for clip, frame in sorted(L["diem"]):
+        rows = L["diem"][(clip, frame)]
+        if not rows:
+            continue
+
+        groups = defaultdict(list)
+        skeletons = defaultdict(list)
+        for r in rows:
+            groups[r["group"]].append(r)
+            skeletons[r["skeleton"]].append(r)
+
+        for group, group_rows in groups.items():
+            ids = [int(r["point_id"]) for r in group_rows]
+            if len(ids) != len(set(ids)):
+                duplicate_frames[clip].add(frame)
+
+        for skeleton in SKELETON:
+            if not skeletons.get(skeleton):
+                missing_frames[clip].add(frame)
+
+        for r in rows:
+            if r["occluded"] == "1" and r["outside"] == "1":
+                invalid_frames[clip].add(frame)
+
+        left_eye = [float(r["x"]) for r in rows if int(r["point_id"]) in SKELETON["mattrai"]
+                    and r["x"] != "" and r["outside"] == "0"]
+        right_eye = [float(r["x"]) for r in rows if int(r["point_id"]) in SKELETON["matphai"]
+                     and r["x"] != "" and r["outside"] == "0"]
+        left_brow = [float(r["x"]) for r in rows if int(r["point_id"]) in SKELETON["longmaytrai"]
+                     and r["x"] != "" and r["outside"] == "0"]
+        right_brow = [float(r["x"]) for r in rows if int(r["point_id"]) in SKELETON["longmayphai"]
+                      and r["x"] != "" and r["outside"] == "0"]
+        eyes_inverted = bool(left_eye and right_eye and not (statistics.mean(left_eye) < statistics.mean(right_eye)))
+        brows_inverted = bool(left_brow and right_brow and not (statistics.mean(left_brow) < statistics.mean(right_brow)))
+        if eyes_inverted or brows_inverted:
+            inverted_frames[clip].add(frame)
+
+    for clip, frames in duplicate_frames.items():
+        for s, t in gop_frame(sorted(frames)):
+            flag("dms", clip, f"{s}-{t}", "trung_point_id", "cao", "Bài 3",
+                 "Point ID lặp trong group")
+
+    for clip, frames in missing_frames.items():
+        for s, t in gop_frame(sorted(frames)):
+            flag("dms", clip, f"{s}-{t}", "thieu_skeleton", "cao", "Bài 3",
+                 "skeleton thiếu hẳn")
+
+    for clip, frames in invalid_frames.items():
+        for s, t in gop_frame(sorted(frames)):
+            flag("dms", clip, f"{s}-{t}", "occ_va_out", "cao", "Bài 3",
+                 "điểm vừa Occluded vừa Outside")
+
+    for clip, frames in inverted_frames.items():
+        for s, t in gop_frame(sorted(frames)):
+            flag("dms", clip, f"{s}-{t}", "dao_trai_phai", "cao", "Bài 3",
+                 "trung bình x trái/phải hoặc lông mày trái/phải bị đảo theo ảnh")
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
@@ -199,7 +259,47 @@ def todo7_bai4_pose(L):
     - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
     - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
     """
-    pass
+    persons = {int(a["id"]) for a in L["coco"]["annotations"]
+               if L["ten_lop"][a["category_id"]] == "person"}
+    person_to_rows = defaultdict(list)
+    for person_id, points in L["pose"].items():
+        person_to_rows[person_id].extend(points.values())
+
+    for person_id in sorted(persons):
+        rows = person_to_rows.get(person_id, [])
+        image_ids = {int(r["image_id"]) for r in rows}
+        if not rows:
+            for image_id in sorted(L["anh"]):
+                if any(int(a["id"]) == person_id for a in L["anh"][image_id]):
+                    flag("oms", image_id, f"ann={person_id}", "thieu_pose", "cao", "Bài 4",
+                         "person không có pose/skeleton")
+            continue
+
+        for image_id in sorted(image_ids):
+            image_rows = [r for r in rows if int(r["image_id"]) == image_id]
+
+            if any(r["occluded"] == "1" and r["outside"] == "1" for r in image_rows):
+                flag("oms", image_id, f"ann={person_id}", "pose_occ_out", "cao", "Bài 4",
+                     "pose có điểm vừa Occluded vừa Outside")
+
+            visible = sum(1 for r in image_rows
+                          if r["x"] != "" and r["y"] != "" and r["occluded"] == "0" and r["outside"] == "0")
+            scopes = {r["scope"].strip() for r in image_rows if r["scope"].strip()}
+            uncertain = "UNCERTAIN_SCOPE" in scopes
+            if visible < NGUONG_POSE_VISIBLE and not uncertain:
+                flag("oms", image_id, f"ann={person_id}", "pose_thieu_scope", "cao", "Bài 4",
+                     f"chỉ {visible}/{len(image_rows)} điểm Visible nhưng không ghi UNCERTAIN_SCOPE")
+
+            by_point = {int(r["point"]): r for r in image_rows}
+            if all(p in by_point for p in (6, 7, 12, 13)):
+                r6, r7, r12, r13 = (by_point[p] for p in (6, 7, 12, 13))
+                valid = all(r["x"] != "" and r["outside"] == "0" for r in (r6, r7, r12, r13))
+                if valid:
+                    shoulder_inverted = not (float(r7["x"]) < float(r6["x"]))
+                    hip_inverted = not (float(r13["x"]) < float(r12["x"]))
+                    if shoulder_inverted or hip_inverted:
+                        flag("oms", image_id, f"ann={person_id}", "pose_dao_lr", "cao", "Bài 4",
+                             "tọa độ vai/hông không theo trái ảnh (số lẻ) / phải ảnh (số chẵn)")
 
 # =====================================================================
 # TUỲ CHỌN (+)
