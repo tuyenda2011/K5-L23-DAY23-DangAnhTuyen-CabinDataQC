@@ -42,6 +42,11 @@ dms,cab_1005,200-209,trung_point_id,cao,Bài 3,Point ID lặp trong group
 dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,skeleton thiếu hẳn
 dms,cab_1006,220-230,occ_va_out,cao,Bài 3,điểm vừa Occluded vừa Outside
 dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,trung bình x trái/phải hoặc lông mày trái/phải bị đảo theo ảnh
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,"person ann=117 seat=S2 belt=fastened; không có seatbelt part=diagonal cùng image_id=17, seat=S2"
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,seatbelt ann=131 và ann=132; intersection_area=1806px; min(mask_area)=1971px; overlap_ratio=0.916286 (>0.30)
+oms,21,ann=145;146,mat_na_phu_tay,cao,Bài 2,"person ann=145 seat=S1; diagonal seatbelt ann=146; Visible pose point(s) 10 nằm trong mask pixel; ứng viên QC, cần đối chiếu ảnh gốc"
+oms,33,ann=219,thieu_mat_na,cao,Bài 2,"person ann=219 seat=S5 belt=fastened; không có seatbelt part=diagonal cùng image_id=33, seat=S5"
+oms,38,ann=246,thieu_mat_na,cao,Bài 2,"person ann=246 seat=S4 belt=fastened; không có seatbelt part=diagonal cùng image_id=38, seat=S4"
 oms,23,ann=160,pose_dao_lr,cao,Bài 4,tọa độ vai/hông không theo trái ảnh (số lẻ) / phải ảnh (số chẵn)
 oms,26,ann=180,pose_occ_out,cao,Bài 4,pose có điểm vừa Occluded vừa Outside
 oms,28,ann=194,pose_thieu_scope,cao,Bài 4,chỉ 5/17 điểm Visible nhưng không ghi UNCERTAIN_SCOPE
