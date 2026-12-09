@@ -7,6 +7,7 @@
 - Branch: `quang-seatbelt`
 - Commit gốc phân công: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
 - Commit triển khai và evidence: `9f88c5e` (`feat(oms-qc): implement seatbelt mask checks and role Quang evidence`).
+- Draft PR: https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1 (target `main`).
 
 ## Phần việc và bằng chứng
 
