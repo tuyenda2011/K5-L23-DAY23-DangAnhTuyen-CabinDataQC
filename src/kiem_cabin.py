@@ -140,7 +140,28 @@ def todo1_hoso_phieu(L):
       nguoi_tick = nguoi_tham_gia (tự nguyện), trang_thai khác da_rut.
     Gợi ý: báo theo từng file của manifest, doi_tuong = tên file.
     """
-    pass
+    muc_tick = ("muc_dich", "du_lieu", "thoi_han", "rut_lai", "lien_he", "don_vi")
+    for dong in L["manifest"]:
+        if dong["source"] != "real":
+            continue
+        ma = (dong.get("consent_id") or "").strip()
+        phieu = L["phieu"].get(ma)
+        if not ma:
+            quy_tac, chi_tiet = "thieu_phieu", "Clip thật chưa có mã phiếu"
+        elif phieu is None:
+            quy_tac, chi_tiet = "phieu_khong_ton_tai", f"Không tìm thấy phiếu {ma} trong phieu_dong_y.csv"
+        elif not dong.get("person_id") or phieu.get("person_id") != dong["person_id"]:
+            quy_tac, chi_tiet = "phieu_sai_nguoi", f"person_id của phiếu {ma} không khớp manifest"
+        else:
+            loi = [f"{cot} chưa được tick" for cot in muc_tick if phieu.get(cot) != "1"]
+            if phieu.get("nguoi_tick") != "nguoi_tham_gia":
+                loi.append("nguoi_tick không phải nguoi_tham_gia")
+            if phieu.get("trang_thai") != "hieu_luc":
+                loi.append(f"trang_thai={phieu.get('trang_thai') or 'trống'}")
+            if not loi:
+                continue
+            quy_tac, chi_tiet = "phieu_khong_hop_le", f"Phiếu {ma}: " + ", ".join(loi)
+        flag("hoso", dong["file"], "consent_id", quy_tac, "cao", "Ô 2", chi_tiet)
 
 def todo2_hoso_chia_tap_ma_tran(L):
     """TODO-2 (Ô 1, Ô 3).
@@ -149,7 +170,34 @@ def todo2_hoso_chia_tap_ma_tran(L):
     b) Ma trận phủ: đếm clip THẬT theo (phu_kien của người, light). Phụ kiện lấy từ nguoi_tham_gia.csv
        qua person_id. Ô nào < muc_tieu.json["muc_tieu_moi_o"] -> flag("hoso", "ma_tran", "kinh|ham", "o_thieu", ...).
     """
-    pass
+    tap_theo_nguoi = defaultdict(set)
+    so_clip_moi_o = Counter()
+    for dong in L["manifest"]:
+        ten_file = dong["file"]
+        tap = L["chia_tap"].get(ten_file)
+        if dong["source"] in {"synth", "synthetic"} and tap == "test":
+            flag("hoso", ten_file, "split", "synth_trong_test", "cao", "Ô 3", "Dữ liệu synthetic nằm trong tập test")
+        if dong["source"] != "real":
+            continue
+        ma_nguoi = dong["person_id"]
+        if ma_nguoi and tap in {"train", "test"}:
+            tap_theo_nguoi[ma_nguoi].add(tap)
+        nguoi = L["nguoi"].get(ma_nguoi)
+        if nguoi:
+            so_clip_moi_o[nguoi["phu_kien"], dong["light"]] += 1
+
+    for ma_nguoi, tap in sorted(tap_theo_nguoi.items()):
+        if tap == {"train", "test"}:
+            flag("hoso", ma_nguoi, "split", "ro_ri_nguoi", "cao", "Ô 3", "Cùng người có clip trong cả train và test")
+
+    ma_tran = L["muc_tieu"]
+    muc_tieu = ma_tran["muc_tieu_moi_o"]
+    for phu_kien in ma_tran["hang"]:
+        for anh_sang in ma_tran["cot"]:
+            so_clip = so_clip_moi_o[phu_kien, anh_sang]
+            if so_clip < muc_tieu:
+                flag("hoso", "ma_tran", f"{phu_kien}|{anh_sang}", "o_thieu", "tb", "Ô 1",
+                     f"Có {so_clip}/{muc_tieu} clip thật, thiếu {muc_tieu - so_clip}")
 
 def todo3_dms_su_kien_vs_frame(L):
     """TODO-3 (DMS). Đối chiếu hai chiều giữa events.csv và nhãn từng frame:
@@ -280,7 +328,45 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    for clip, frames in L["frames"].items():
+        ears = {mat: {} for mat in EAR_DIEM}
+        for r in frames:
+            if r["eye"] != "open":
+                continue
+            frame = int(r["frame"])
+            # Không sửa L; điểm Outside/thiếu tọa độ không dùng để tính EAR.
+            diem = {}
+            for p in L["diem"].get((clip, frame), []):
+                if p["outside"] != "0" or p["x"] == "" or p["y"] == "":
+                    continue
+                x, y = float(p["x"]), float(p["y"])
+                if math.isfinite(x) and math.isfinite(y):
+                    diem[int(p["point_id"])] = (x, y)
+            for mat in EAR_DIEM:
+                value = ear_mat(diem, mat)
+                if value is not None and math.isfinite(value):
+                    ears[mat][frame] = value
+
+        # Hai mắt cùng nghi vấn trên đúng một đoạn chỉ sinh một cờ.
+        doan = defaultdict(list)
+        for mat, values in ears.items():
+            if not values:
+                continue
+            muc_mo = statistics.median(values.values())
+            if muc_mo <= 0:
+                continue
+            nguong = 0.45 * muc_mo
+            bat_thuong = [f for f, value in values.items() if value < nguong]
+            # Gộp bằng số frame thật: frame thiếu điểm hoặc không open sẽ ngắt đoạn.
+            for start, end in gop_frame(bat_thuong):
+                if end - start + 1 >= 5:
+                    doan[(start, end)].append(
+                        f"{mat}: mức mở={muc_mo:.4f}, ngưỡng={nguong:.4f}"
+                    )
+        for (start, end), details in sorted(doan.items()):
+            flag("dms", clip, f"{start}-{end}", "ear_vs_nhan", "tb", "DMS × Bài 3",
+                 "; ".join(details) + "; eye=open nhưng EAR thấp >=5 frame; "
+                 "mở video phân biệt nhãn mắt sai hay điểm mặt sai")
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
@@ -599,7 +685,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, hoso_thieu_phieu_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
