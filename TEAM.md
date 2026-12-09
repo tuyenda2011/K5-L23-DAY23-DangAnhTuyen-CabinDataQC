@@ -82,4 +82,4 @@ Khi các TODO khác chưa hoàn thành, điểm tổng trên bản clone cá nh�
 
 Code bắt buộc đã tích hợp trên main. Report CAB-B01 hiện có 54 cờ; issue tổng chọn 31 cờ, gồm đủ 12 cờ OMS mức cao. Ô 4 ghi quyết định Hold dựa trên bằng chứng hiện có. Prompt EAR và kết quả 5 ca sai/5 ca đúng được bổ sung vào hồ sơ nộp.
 
-Hồ sơ TODO-3 của Lâm đã bổ sung đủ 7 cờ và ảnh mẫu. Bản tổng giữ 31 dòng, liên kết thêm 2 cờ cùng nguyên nhân trong bảng đối chiếu. Phần còn lại là xác nhận của thành viên và tự nộp LMS. Mỗi thành viên tự điền Ô 5 và nộp riêng trên LMS; không ghi nhận đã nộp khi chưa có xác nhận.
+Hồ sơ TODO-3 của Lâm đã bổ sung đủ 7 cờ và ảnh mẫu. Bản tổng giữ 31 dòng, liên kết thêm 2 cờ cùng nguyên nhân trong bảng đối chiếu. Theo xác nhận của người tổng hợp Đặng Anh Tuyền ngày 09/12/2026, cả nhóm đã hoàn tất kiểm chéo theo phân công và thống nhất Hold. Mỗi thành viên tự nộp URL fork và Ô 5 trên LMS; việc nộp LMS được theo dõi riêng.

@@ -27,4 +27,4 @@ Bản tích hợp của nhóm có 54 cờ, trong đó 12 cờ OMS mức cao. Iss
 
 Điểm cổ tay nằm trong polygon chỉ là dấu hiệu cần xem ảnh; kết luận phải dựa vào pixel tay và dây nhìn thấy. Cờ thiếu mask cũng có thể xuất phát từ seat hoặc belt sai. Cần chọn đúng trường cần xử lý thay vì bổ sung mask theo mọi cờ.
 
-Phân công kiểm chéo là TODO-5/7 của Lê Trung Tá. Báo cáo ghi kết quả đối chiếu dữ liệu và ảnh; xác nhận kiểm chéo của thành viên cần được thực hiện trước khi nộp.
+Phân công kiểm chéo là TODO-5/7 của Lê Trung Tá. Theo xác nhận của người tổng hợp ngày 09/12/2026, nhóm đã hoàn tất kiểm chéo và thống nhất Hold.

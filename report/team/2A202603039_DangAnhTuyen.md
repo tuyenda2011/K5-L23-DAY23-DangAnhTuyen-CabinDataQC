@@ -7,7 +7,7 @@
 
 ## Phần việc và bằng chứng
 
-Phần việc được giao là TODO-4, đối chiếu EAR với nhãn mắt trong các clip DMS. Công việc còn gồm ghép bài của các thành viên vào nhánh `main`, chạy lại script và tổng hợp danh sách issue của nhóm. Các kết quả dưới đây dựa trên lần chạy script và bằng chứng đã lưu; phần kiểm chéo của thành viên vẫn cần hoàn tất.
+Phần việc được giao là TODO-4, đối chiếu EAR với nhãn mắt trong các clip DMS. Công việc còn gồm ghép bài của các thành viên vào nhánh `main`, chạy lại script và tổng hợp danh sách issue của nhóm. Các kết quả dưới đây dựa trên lần chạy script và bằng chứng đã lưu. Ngày 09/12/2026, người tổng hợp xác nhận cả nhóm đã hoàn tất kiểm chéo và thống nhất Hold.
 
 Với TODO-4, mức mắt mở được tính riêng cho từng mắt trong từng clip, bằng trung vị EAR của các frame có nhãn `eye=open`. Script báo cờ khi EAR thấp hơn 45% mức mở trong ít nhất 5 frame liên tiếp mà nhãn vẫn là `open`. Cách tính này giúp tránh báo nhầm ở clip có người đeo kính và EAR mở vốn thấp. Frame thiếu điểm hoặc có điểm Outside không được dùng để nối thành một đoạn bất thường.
 
@@ -43,7 +43,7 @@ Hai cờ đầu do TODO-4 tạo ra. Hai cờ còn lại lấy từ checker DMS c
 
 ## Phần tổng hợp của nhóm
 
-Sau khi ghép đủ code, [report CAB-B01](../../ket-qua/report_CAB-B01.csv) có 54 cờ. [Issue list tổng](../../ket-qua/issue_list.csv) hiện chọn 31 cờ riêng biệt, gồm đủ 12 cờ OMS mức cao. Tệp của Lâm đã thay các dòng ví dụ bằng 7 cờ thực tế; bản tổng liên kết các cờ cùng nguyên nhân để tránh đếm lặp. Các nhận xét bổ sung được ghi trong từng issue và còn chờ thành viên kiểm chéo.
+Sau khi ghép đủ code, [report CAB-B01](../../ket-qua/report_CAB-B01.csv) có 54 cờ. [Issue list tổng](../../ket-qua/issue_list.csv) hiện chọn 31 cờ riêng biệt, gồm đủ 12 cờ OMS mức cao. Tệp của Lâm đã thay các dòng ví dụ bằng 7 cờ thực tế; bản tổng liên kết các cờ cùng nguyên nhân để tránh đếm lặp. Các nhận xét bổ sung được ghi trong từng issue và đã được nhóm xác nhận kiểm chéo ngày 09/12/2026.
 
 Khi tổng hợp, có hai ca cần chú ý: ảnh OMS 3 báo trùng ghế nhưng cần sửa seat của person, còn ảnh 38 báo thiếu mặt nạ nhưng đã có dây ở S3 và cần kiểm lại seat của person đang ghi S4. Vì vậy, việc cần làm phải dựa vào ảnh và dữ liệu liên quan, không chỉ theo tên cờ của script.
 
@@ -53,4 +53,4 @@ Hai cờ EAR cho thấy cùng một quy tắc có thể dẫn đến hai cách s
 
 Quy tắc này vẫn có thể bỏ lọt lỗi nếu nhiều frame `open` đã sai, làm mức tham chiếu bị lệch. Những clip thiếu điểm hoặc không có mức mắt mở hợp lệ cũng chưa được kiểm đầy đủ bằng EAR. Nhóm cần kết hợp kết quả TODO-3, TODO-5 và xem ảnh để xử lý các trường hợp đó.
 
-Ô 4 đã ghi quyết định Hold theo bằng chứng hiện có; phần tiếp theo là hoàn tất kiểm chéo và rà hồ sơ trước khi nộp. Nếu code thay đổi, cần sinh lại report rồi rà lại issue. Ô 5 sẽ được tự đánh giá và nộp riêng trên LMS.
+Ô 4 đã ghi quyết định Hold theo bằng chứng hiện có và xác nhận của nhóm. Nếu code thay đổi, cần sinh lại report rồi rà lại issue. Ô 5 được lưu riêng trong `local/tu_cham_2A202603039.csv` để nộp trên LMS.

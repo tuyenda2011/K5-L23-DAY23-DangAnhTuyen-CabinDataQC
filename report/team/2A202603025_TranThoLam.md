@@ -23,4 +23,4 @@ Cần kiểm cấu trúc sự kiện trước khi đối chiếu nội dung. Kho
 
 Khi sự kiện và nhãn frame không khớp, phải xem ảnh để xác định cần sửa ranh giới hay sửa nhãn. I025-005 là ví dụ: ảnh mẫu vẫn nhắm mắt trong khi nhãn ghi open, nên không nên rút ngắn sự kiện chỉ để khớp nhãn sai.
 
-Phân công kiểm chéo là phần hồ sơ của Nguyễn Cao Ngọc Đức. Việc ký duyệt kết quả của thành viên cần được thực hiện trước khi nộp; báo cáo không ghi thay xác nhận cá nhân.
+Phân công kiểm chéo là phần hồ sơ của Nguyễn Cao Ngọc Đức. Theo xác nhận của người tổng hợp ngày 09/12/2026, nhóm đã hoàn tất kiểm chéo và thống nhất Hold.

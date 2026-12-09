@@ -26,7 +26,7 @@ Trên CAB-L01, grader ghi nhận 26/26 lỗi bắt buộc, 10 cờ trùng và 3 
 
 [Issue list](../../ket-qua/issue_list.csv) chọn 31 cờ riêng biệt: 12 OMS, 13 DMS và 6 hồ sơ. Cách chọn gồm toàn bộ 12 cờ OMS mức cao, thêm mẫu DMS về sự kiện, EAR, điểm mặt và mẫu hồ sơ về phiếu, chia tập, ma trận phủ. [Bảng đối chiếu](../../ket-qua/doi_chieu_issue.csv) liên kết các issue với 54 cờ của report.
 
-Trong mẫu, 25 cờ DMS/OMS có ảnh bằng chứng; 6 cờ hồ sơ dùng bảng, khóa dòng và cột liên quan. DMS được xem tại các frame mẫu nêu trong ghi chú, chưa xem từng frame của toàn bộ các đoạn. Bằng chứng và kết luận được tổng hợp từ các tệp cá nhân cùng phần rà bổ sung; chưa có xác nhận hoàn tất kiểm chéo của cả nhóm.
+Trong mẫu, 25 cờ DMS/OMS có ảnh bằng chứng; 6 cờ hồ sơ dùng bảng, khóa dòng và cột liên quan. DMS được xem tại các frame mẫu nêu trong ghi chú, chưa xem từng frame của toàn bộ các đoạn. Bằng chứng và kết luận được tổng hợp từ các tệp cá nhân cùng phần rà bổ sung. Theo xác nhận của người tổng hợp Đặng Anh Tuyền ngày 09/12/2026, cả nhóm đã hoàn tất kiểm chéo theo phân công trong TEAM.md.
 
 Cả 31 dòng hiện được ghi `loi_that`, theo nghĩa có lỗi nhãn hoặc hồ sơ liên quan cần xử lý. Tên cờ không nhất thiết chỉ đúng trường cần sửa. Chẳng hạn:
 
@@ -61,8 +61,8 @@ Trước khi xem xét lại quyết định lô, cần hoàn tất:
 
 1. Đối chiếu các clip thiếu phiếu, sai người hoặc liên quan phiếu đã rút; xử lý theo quy trình hồ sơ.
 2. Điều chỉnh phương án chia tập theo người và loại synthetic khỏi test trong bản dữ liệu xử lý được duyệt.
-3. Kiểm chéo các issue, xác nhận trường cần sửa và thực hiện sửa trên bản làm việc được phép; không thay dữ liệu đầu vào chuẩn của bài nộp.
+3. Thực hiện các chỉnh sửa đã thống nhất trên bản làm việc được phép; không thay dữ liệu đầu vào chuẩn của bài nộp.
 4. Rà ảnh sau sửa, bổ sung kiểm ngoài cờ và chạy lại toàn bộ checker trên bản đã xử lý.
 5. Cập nhật report, issue list và quyết định lô theo kết quả kiểm lại.
 
-Quyết định Hold là kết luận QC từ bằng chứng hiện có; chưa ghi nhận việc cả nhóm đã duyệt hoặc các lỗi đã được khắc phục.
+Ngày 09/12/2026, theo xác nhận của người tổng hợp Đặng Anh Tuyền, cả nhóm đã kiểm chéo và thống nhất quyết định Hold. Các lỗi nêu trong issue list vẫn cần xử lý và kiểm tra lại trước khi xem xét Release.
