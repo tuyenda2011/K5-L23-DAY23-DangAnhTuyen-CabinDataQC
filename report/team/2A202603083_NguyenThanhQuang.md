@@ -1,47 +1,30 @@
 # Báo cáo cá nhân · Day 23
 
-- MSSV: 2A202603083
 - Họ và tên: Nguyễn Thanh Quang
-- Nhóm: Day 23 · Cabin Data QC
-- Phạm vi: TODO-6 mặt nạ dây an toàn; rà cờ OMS cơ bản; issue riêng và evidence.
-- Branch: `quang-seatbelt`
-- Commit gốc phân công: `053a7ab10a02f2e9d4e3d94ffc7180fd549e4da9`
-- Commit triển khai và evidence: `9f88c5e` (`feat(oms-qc): implement seatbelt mask checks and role Quang evidence`).
-- Draft PR: https://github.com/tuyenda2011/K5-L23-Day23-2A202603039-DangAnhTuyen-Cabin-Data-QC/pull/1 (target `main`).
+- MSSV: 2A202603083
+- Nhóm: Đặng Anh Tuyền
+- Khóa/lớp: K5 · L23
 
 ## Phần việc và bằng chứng
 
-Đã triển khai ba quy tắc bắt buộc trong `todo6_bai2_mat_na(L)`:
+Phụ trách TODO-6 về mặt nạ dây an toàn và rà các cờ OMS cơ bản. Ba quy tắc được kiểm là person ghi fastened nhưng không có mask diagonal cùng ghế, mask dây chéo phủ cổ tay Visible và hai mask giao nhau hơn 30% diện tích mask nhỏ hơn.
 
-1. `thieu_mat_na`: ghép person và mask trong cùng image; chỉ xét `belt=fastened`, seat đã có và mask `part=diagonal` cùng seat. Không suy đoán khi seat thiếu, không dùng mask ghế khác hoặc dây ngang.
-2. `mat_na_phu_tay`: nối pose bằng `person_ann_id`, chỉ xét point 10/11 có tọa độ và `occluded=0`, `outside=0`; rasterize segmentation theo width/height COCO, hỗ trợ nhiều polygon và kiểm pixel chứa điểm. Đây là ứng viên QC, không tự kết luận lỗi nhãn.
-3. `mat_na_trung`: so mọi cặp seatbelt trong cùng ảnh, mỗi cặp một lần, dùng pixel giao chia diện tích mask nhỏ hơn và điều kiện nghiêm ngặt `> 0.30`. Mask rỗng hoặc polygon không hợp lệ được bỏ qua.
+Mask được dựng từ polygon COCO theo kích thước ảnh gốc. Điểm cổ tay lấy từ pose bằng person_ann_id; chỉ dùng điểm có tọa độ, không Occluded và không Outside. Tỷ lệ giao được tính trên pixel, không dùng tỷ lệ giao box thay cho mặt nạ.
 
-Các import/helper mới nằm trong thân hàm TODO-6. Không sửa `requirements.txt`, checker khác hoặc dữ liệu đầu vào. Bộ test fixture riêng có 11 test trong `local/2A202603083/tests/test_todo6.py`. Evidence ảnh overlay lưu trong `ket-qua/issue/2A202603083/`; issue riêng ở `ket-qua/issue_2A202603083.csv`.
+Trên CAB-L01, riêng TODO-6 tạo 4 cờ: 2 cờ khớp hai lỗi có đáp án, 2 cờ thiếu mask không khớp lỗi trong đáp án. Precision của phần này là 50%, recall là 100% trên hai lỗi có nhãn. Chưa có lỗi mặt nạ trùng trong đáp án để đánh giá riêng quy tắc đó.
 
-## Kiểm thử và lô luyện
+Trên CAB-B01, TODO-6 tạo 5 cờ gồm 3 thiếu mask, 1 phủ tay và 1 mask trùng. [Issue cá nhân](../../ket-qua/issue_2A202603083.csv) có 6 dòng, gồm các cờ được chọn của TODO-6 và hai cờ OMS cơ bản về thiếu thuộc tính belt, trẻ ở ghế lái. Ảnh bằng chứng nằm trong `ket-qua/issue/2A202603083/`.
 
-Baseline CAB-L01: 30 cờ tổng; grader chính thức cho toàn checker ghi precision bắt buộc 26.7%, recall 30.8% (8/26), F1 28.6%. TODO-6 baseline không phát cờ.
+## Kết quả đối chiếu
 
-Sau TODO-6: 34 cờ tổng; precision bắt buộc toàn checker 29.4%, recall 38.5% (10/26), F1 33.3%. Grader ghép được 2/2 lỗi TODO-6 có ground truth trong CAB-L01: một thiếu mask và một mask phủ tay. Riêng trên hai lỗi có nhãn này, TODO-6 có 4 dự đoán, TP=2, FP=2, FN=0; precision 50%, recall 100%, F1 66.7%. Hai cờ thiếu mask image 3 và 13 chưa có dòng đáp án tương ứng; đã xem overlay nhưng để pending review, không tính là lỗi đã xác nhận. CAB-L01 không có ground truth cho `mat_na_trung`, nên không thể báo precision/recall đầy đủ cho cả ba quy tắc.
+Ở ảnh 17, person S2 ghi fastened và ảnh có dây chéo nhưng annotation chỉ có mask lap S2. Ảnh 19 có hai mask lap S1 bị lặp, tỷ lệ giao trên mask nhỏ hơn là 0.916286. Ảnh 21 được đối chiếu bằng vùng cắt ảnh gốc cạnh overlay, cho thấy mask dây phủ phần cổ tay nhìn thấy. Ảnh 12 thiếu khóa belt trong annotation; ảnh 9 có mâu thuẫn age=child tại seat=S1.
 
-## CAB-B01
+Ảnh 33 cần xử lý thuộc tính belt vì vùng thân bị che, không đủ căn cứ ghi fastened; không vẽ thêm mask vào vùng không nhìn thấy. Ảnh 38 được nhóm bổ sung thành TEAM-002: hông nằm ở S3 nhưng person ghi S4, trong khi mask đã ghi S3. Hướng xử lý là kiểm seat của person trước khi thêm mặt nạ.
 
-Chạy bản cá nhân tạo 69 cờ tổng; trong đó 8 cờ OMS: 3 từ OMS cơ bản và 5 TODO-6 (3 `thieu_mat_na`, 1 `mat_na_phu_tay`, 1 `mat_na_trung`). Đây là report cá nhân, không phải report chính thức của nhóm và không có ground truth CAB-B01.
+Bản tích hợp của nhóm có 54 cờ, trong đó 12 cờ OMS mức cao. Issue tổng đã bao phủ đủ 12 cờ này. Các đề xuất sửa mới được ghi trong hồ sơ, chưa thay đổi dữ liệu đầu vào.
 
-Đã xem overlay cho các cờ OMS được chọn. Năm dòng issue đánh dấu AI-assisted trong CSV có bằng chứng trực quan hoặc thiếu trường annotation rõ ràng; issue cổ tay image 21 vẫn cần xác nhận người vì vị trí điểm trong polygon chỉ là ứng viên. Image 38 (person S4 và mask diagonal S3) cũng pending vì có thể là lỗi seat annotation, ngoài phạm vi TODO-6. Không tuyên bố precision/recall CAB-B01.
+## Điều rút ra
 
-## Issue, evidence và kiểm chéo
+Điểm cổ tay nằm trong polygon chỉ là dấu hiệu cần xem ảnh; kết luận phải dựa vào pixel tay và dây nhìn thấy. Cờ thiếu mask cũng có thể xuất phát từ seat hoặc belt sai. Cần chọn đúng trường cần xử lý thay vì bổ sung mask theo mọi cờ.
 
-Issue cá nhân có 6 dòng: 5 AI-assisted findings và 1 pending xác nhận người. Các issue Q-083-001 đến Q-083-006 dẫn tới evidence tồn tại. Cờ thiếu mask image 17 và 33, overlap image 19, thiếu belt attribute image 12, và child ở S1 image 9 đã được chọn để nhóm duyệt.
-
-Cross review TODO-5/7 của Lê Trung Tá: `PENDING_CROSS_REVIEW`; branch `ta-landmark-pose` chưa có trên remote tại thời điểm kiểm tra. Phản hồi của Nguyễn Cao Ngọc Đức cũng chưa có. Không sửa code hoặc issue ngoài phạm vi.
-
-Issue list nhóm và coverage OMS cao: `WAITING_FOR_GROUP_INTEGRATION`. `ket-qua/report_CAB-B01.csv` và các issue riêng của thành viên khác chưa được bàn giao trong workspace; chưa tổng hợp hoặc sửa issue list chính thức.
-
-## Hạn chế và bước tiếp theo
-
-- Cần người phụ trách xem lại các ứng viên `mat_na_phu_tay`, các trường hợp belt thiếu căn cứ và seat/person lệch trên ảnh.
-- Cần Tuyền tích hợp nhánh, chốt phiên bản script và sinh report CAB-B01 chính thức; sau đó Quang đối chiếu toàn bộ cờ OMS mức cao để hoàn thiện issue list nhóm.
-- `local/tu_cham_2A202603083.csv` đã chuẩn bị với phần điểm để trống cho thành viên tự xác nhận. Không commit Ô 5.
-- Chưa nhận được kiểm chéo, chưa có commit bàn giao, PR hoặc submission audit hoàn chỉnh.
+Phân công kiểm chéo là TODO-5/7 của Lê Trung Tá. Báo cáo ghi kết quả đối chiếu dữ liệu và ảnh; xác nhận kiểm chéo của thành viên cần được thực hiện trước khi nộp.

@@ -1,0 +1,11 @@
+ma_ca,nhom,mo_ta,so_co_ky_vong,so_co_thuc_te,vi_tri,ket_qua
+S1,sai,"Hai mắt EAR=0.05 trong đúng 5 frame, nhãn open",1,1,20-24,dat
+S2,sai,Chỉ mắt trái EAR thấp trong 6 frame,1,1,20-25,dat
+S3,sai,Chỉ mắt phải EAR thấp trong 6 frame,1,1,20-25,dat
+S4,sai,Đoạn thấp 5 frame nằm đầu clip,1,1,0-4,dat
+S5,sai,Số frame thật bắt đầu từ 100,1,1,120-124,dat
+D1,dung,"EAR mở thấp ổn định 0.12, mô phỏng clip kính",0,0,,dat
+D2,dung,EAR thấp chỉ 4 frame,0,0,,dat
+D3,dung,EAR thấp nhưng nhãn đã là closed,0,0,,dat
+D4,dung,Frame thiếu điểm ngắt hai đoạn thấp dài 3 frame,0,0,,dat
+D5,dung,Thiếu số frame ngắt đoạn thấp,0,0,,dat
