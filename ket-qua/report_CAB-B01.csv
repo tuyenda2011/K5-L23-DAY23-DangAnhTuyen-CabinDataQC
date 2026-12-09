@@ -38,6 +38,8 @@ dms,cab_1004,300-304,gia_tri_khong_hop_le,cao,DMS,cột gaze có nhãn ngoài qu
 dms,cab_1004,70-109,su_kien_vs_frame,cao,DMS,dòng 6: eyes_closed có 18/40 frame eye=open
 dms,cab_1007,156-185,chong_lan,cao,DMS,sự kiện eyes_closed dòng 9 (150-185) và dòng 10 (156-194) chồng lấn
 dms,cab_1007,156-194,su_kien_vs_frame,cao,DMS,dòng 10: eyes_closed có 6/39 frame eye=open
+dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,"mattrai: mức mở=0.2099, ngưỡng=0.0945; eye=open nhưng EAR thấp >=5 frame; mở video phân biệt nhãn mắt sai hay điểm mặt sai"
+dms,cab_1004,92-109,ear_vs_nhan,tb,DMS × Bài 3,"mattrai: mức mở=0.2975, ngưỡng=0.1339; matphai: mức mở=0.3029, ngưỡng=0.1363; eye=open nhưng EAR thấp >=5 frame; mở video phân biệt nhãn mắt sai hay điểm mặt sai"
 dms,cab_1005,200-209,trung_point_id,cao,Bài 3,Point ID lặp trong group
 dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,skeleton thiếu hẳn
 dms,cab_1006,220-230,occ_va_out,cao,Bài 3,điểm vừa Occluded vừa Outside

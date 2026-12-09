@@ -328,7 +328,45 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    for clip, frames in L["frames"].items():
+        ears = {mat: {} for mat in EAR_DIEM}
+        for r in frames:
+            if r["eye"] != "open":
+                continue
+            frame = int(r["frame"])
+            # Không sửa L; điểm Outside/thiếu tọa độ không dùng để tính EAR.
+            diem = {}
+            for p in L["diem"].get((clip, frame), []):
+                if p["outside"] != "0" or p["x"] == "" or p["y"] == "":
+                    continue
+                x, y = float(p["x"]), float(p["y"])
+                if math.isfinite(x) and math.isfinite(y):
+                    diem[int(p["point_id"])] = (x, y)
+            for mat in EAR_DIEM:
+                value = ear_mat(diem, mat)
+                if value is not None and math.isfinite(value):
+                    ears[mat][frame] = value
+
+        # Hai mắt cùng nghi vấn trên đúng một đoạn chỉ sinh một cờ.
+        doan = defaultdict(list)
+        for mat, values in ears.items():
+            if not values:
+                continue
+            muc_mo = statistics.median(values.values())
+            if muc_mo <= 0:
+                continue
+            nguong = 0.45 * muc_mo
+            bat_thuong = [f for f, value in values.items() if value < nguong]
+            # Gộp bằng số frame thật: frame thiếu điểm hoặc không open sẽ ngắt đoạn.
+            for start, end in gop_frame(bat_thuong):
+                if end - start + 1 >= 5:
+                    doan[(start, end)].append(
+                        f"{mat}: mức mở={muc_mo:.4f}, ngưỡng={nguong:.4f}"
+                    )
+        for (start, end), details in sorted(doan.items()):
+            flag("dms", clip, f"{start}-{end}", "ear_vs_nhan", "tb", "DMS × Bài 3",
+                 "; ".join(details) + "; eye=open nhưng EAR thấp >=5 frame; "
+                 "mở video phân biệt nhãn mắt sai hay điểm mặt sai")
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
